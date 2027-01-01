@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GrowWise — Plant & Pet Care</title><meta name="description" content="Register your plant, pet or domestic animal. GrowWise builds day-one care reminders.">
+<title>Leaf & Paw — Plant & Pet Care</title><meta name="description" content="Register your plant, pet or domestic animal. Leaf & Paw builds day-one care reminders.">
 <style>
 :root{--bg:#f2f7ec;--card:#fff;--ink:#1e3320;--muted:#5f7263;--green:#2e7d32;--green2:#66bb6a;--line:#d7e6cf;--warn:#e65100}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink)}
@@ -17,9 +17,9 @@ input,select{padding:11px;border:1px solid var(--line);border-radius:12px;width:
 .due{color:var(--warn);font-weight:800}.task{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 footer{color:var(--muted);text-align:center;margin-top:44px}
 </style></head><body><div class="wrap">
-<nav><div class="logo">🌱 Grow<span>Wise</span></div><a href="#register"><button>Register</button></a></nav>
-<header class="hero"><h1>Grow wise, from day one</h1>
-<p>Register your plant, pet or domestic animal. GrowWise builds a care plan from day one and reminds you what to do, and when.</p></header>
+<nav><div class="logo">🍃 Leaf<span> & Paw</span></div><a href="#register"><button>Register</button></a></nav>
+<header class="hero"><h1>Leaf & Paw, from day one</h1>
+<p>Register your plant, pet or domestic animal. Leaf & Paw builds a care plan from day one and reminds you what to do, and when.</p></header>
 
 <section class="card"><h2>👤 My account</h2><p id="who">Not signed in — data stays on this device until you sign in.</p>
 <form id="authform"><input name="email" type="email" required placeholder="Email"><input name="pass" type="password" required minlength="6" placeholder="Password (6+)">
@@ -41,7 +41,7 @@ footer{color:var(--muted);text-align:center;margin-top:44px}
 <button class="ghost" onclick="exportData()">⬇ Export backup</button>
 <label class="badge">⬆ Import <input type="file" accept=".json" onchange="importData(event)" style="width:auto"></label></p>
 <p id="stats"></p><h3>History</h3><div id="history"></div></section>
-<footer>GrowWise by MD. Shahoriar Jami Tonmoy · Care schedules are general guidance — check species-specific needs.</footer></div>
+<footer>Leaf & Paw by MD. Shahoriar Jami Tonmoy · Care schedules are general guidance — check species-specific needs.</footer></div>
 <script>
 const PLANS={
 plant:[['Water',0],['Check soil moisture',1],['Sunlight check — rotate pot',3],['Fertilize',14],['Prune / check pests',21],['Repot check',60]],
@@ -71,10 +71,10 @@ function doneNext(id){const x=items.find(i=>i.id===id);const t=tasks(x).find(t=>
  x.done=x.done||[];x.done.push(t.label.startsWith('💧')||t.label.startsWith('🍽')?'w'+t.date:t.label+t.date);save();render()}
 function del(id){items=items.filter(x=>x.id!==id);save();render()}
 
-function exportData(){const a=document.createElement('a');a.href='data:application/json,'+encodeURIComponent(JSON.stringify(items));a.download='growwise-backup.json';a.click()}
+function exportData(){const a=document.createElement('a');a.href='data:application/json,'+encodeURIComponent(JSON.stringify(items));a.download='leafandpaw-backup.json';a.click()}
 function importData(e){e.target.files[0].text().then(t=>{items=JSON.parse(t);save();render();alert('Imported')})}
 function notify(){Notification.requestPermission().then(()=>{const due=items.flatMap(x=>tasks(x).filter(t=>!t.done&&t.date<=fmt(new Date())).map(t=>x.name+': '+t.label));
- new Notification('GrowWise reminders',{body:due.length?due.join('\n'):'Nothing due today'})})}
+ new Notification('Leaf & Paw reminders',{body:due.length?due.join('\n'):'Nothing due today'})})}
 $('#form').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.id=Date.now();d.done=[];items.push(d);save();e.target.reset();document.querySelector('[name=start]').value=fmt(new Date());render();document.querySelector('#msg').textContent='✅ Registered: '+d.name;document.querySelector('#list').scrollIntoView()};
 document.querySelector('[name=start]').value=fmt(new Date());render();
 </script>

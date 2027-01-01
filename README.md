@@ -1,10 +1,10 @@
-# GrowWise 🌱
+# Leaf & Paw 🌱
 
-Plant & pet care website. Register a plant, pet, or domestic animal and GrowWise
+Plant & pet care website. Register a plant, pet, or domestic animal and Leaf & Paw
 builds a care plan from day one — watering/feeding schedule, fertilizing, grooming,
 vet and vaccination reminders — with today's reminders and overdue alerts.
 
-**Live demo:** https://tnm88.github.io/growwise/
+**Live demo:** https://leafandpaw.netlify.app/
 
 - Register plant / pet / domestic animal with start date
 - Automatic care plan per type (water, fertilize, prune / feed, groom, vet…)
