@@ -28,7 +28,7 @@ footer{color:var(--muted);text-align:center;margin-top:44px}
 <input name="species" placeholder="Species / breed e.g. Tomato, Cat, Cow">
 <label>Start date<input name="start" type="date" required></label>
 <select name="water"><option value="1">Water / feed daily</option><option value="2">Every 2 days</option><option value="3" selected>Every 3 days</option><option value="7">Weekly</option></select>
-<button>Add &amp; build care plan</button></form></section>
+<button type="submit">Add &amp; build care plan</button><p id="msg"></p></form></section>
 
 <section class="card"><h2>🔔 Today's reminders</h2><div id="today"></div></section>
 <h2>My plants &amp; animals</h2><main class="grid" id="list"></main>
@@ -72,6 +72,6 @@ function exportData(){const a=document.createElement('a');a.href='data:applicati
 function importData(e){e.target.files[0].text().then(t=>{items=JSON.parse(t);save();render();alert('Imported')})}
 function notify(){Notification.requestPermission().then(()=>{const due=items.flatMap(x=>tasks(x).filter(t=>!t.done&&t.date<=fmt(new Date())).map(t=>x.name+': '+t.label));
  new Notification('GrowWise reminders',{body:due.length?due.join('\n'):'Nothing due today'})})}
-$('#form').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.id=Date.now();d.done=[];items.push(d);save();e.target.reset();render()};
+$('#form').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.id=Date.now();d.done=[];items.push(d);save();e.target.reset();document.querySelector('[name=start]').value=fmt(new Date());render();document.querySelector('#msg').textContent='✅ Registered: '+d.name;document.querySelector('#list').scrollIntoView()};
 document.querySelector('[name=start]').value=fmt(new Date());render();
 </script></body></html>
