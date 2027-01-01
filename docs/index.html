@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GrowWise — Plant & Pet Care</title><meta name="description" content="Register your plant, pet or domestic animal. GrowWise builds day-one care reminders.">
+<style>
+:root{--bg:#f2f7ec;--card:#fff;--ink:#1e3320;--muted:#5f7263;--green:#2e7d32;--green2:#66bb6a;--line:#d7e6cf;--warn:#e65100}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:1100px;margin:auto;padding:0 20px 60px}
+nav{position:sticky;top:0;background:#f2f7ecee;display:flex;justify-content:space-between;align-items:center;padding:16px 0}
+.logo{font-size:26px;font-weight:900}.logo span{color:var(--green)}
+.hero{text-align:center;padding:50px 0 24px}.hero h1{font-size:clamp(40px,7vw,66px);margin:10px 0}.hero p{color:var(--muted);font-size:19px;max-width:680px;margin:auto}
+button{background:var(--green);color:#fff;border:0;padding:11px 18px;border-radius:12px;font-weight:800;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:16px 0}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+input,select{padding:11px;border:1px solid var(--line);border-radius:12px;width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.badge{background:#e1f0da;color:var(--green);padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700}
+.due{color:var(--warn);font-weight:800}.task{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+footer{color:var(--muted);text-align:center;margin-top:44px}
+</style></head><body><div class="wrap">
+<nav><div class="logo">🌱 Grow<span>Wise</span></div><a href="#register"><button>Register</button></a></nav>
+<header class="hero"><h1>Grow wise, from day one</h1>
+<p>Register your plant, pet or domestic animal. GrowWise builds a care plan from day one and reminds you what to do, and when.</p></header>
+
+<section class="card" id="register"><h2>Register</h2>
+<form id="form">
+<select name="kind"><option value="plant">🌿 Plant</option><option value="pet">🐾 Pet</option><option value="animal">🐄 Domestic animal</option></select>
+<input name="name" required placeholder="Name * e.g. My tomato">
+<input name="species" placeholder="Species / breed e.g. Tomato, Cat, Cow">
+<label>Start date<input name="start" type="date" required></label>
+<select name="water"><option value="1">Water / feed daily</option><option value="2">Every 2 days</option><option value="3" selected>Every 3 days</option><option value="7">Weekly</option></select>
+<button>Add &amp; build care plan</button></form></section>
+
+<section class="card"><h2>🔔 Today's reminders</h2><div id="today"></div></section>
+<h2>My plants &amp; animals</h2><main class="grid" id="list"></main>
+<footer>GrowWise by MD. Shahoriar Jami Tonmoy · Care schedules are general guidance — check species-specific needs.</footer></div>
+<script>
+const PLANS={
+plant:[['Water',0],['Check soil moisture',1],['Sunlight check — rotate pot',3],['Fertilize',14],['Prune / check pests',21],['Repot check',60]],
+pet:[['Feed & fresh water',0],['Play / exercise',1],['Groom / brush',7],['Vet check & vaccine record',30],['Deworming check',90]],
+animal:[['Feed & clean water',0],['Clean shelter',1],['Health check',7],['Vaccination record check',30],['Vet visit',90]]};
+let items=JSON.parse(localStorage.getItem('growwise')||'[]');
+const $=s=>document.querySelector(s), day=864e5;
+const fmt=d=>d.toISOString().slice(0,10);
+function tasks(x){const start=new Date(x.start);let out=[];
+ // recurring water/feed
+ for(let i=0;i<60;i+=+x.water){const d=new Date(start.getTime()+i*day);
+   out.push({label:x.kind==='plant'?'💧 Water':'🍽 Feed & water',date:fmt(d),done:x.done?.includes('w'+fmt(d))});}
+ PLANS[x.kind].slice(1).forEach(([label,off])=>{const d=fmt(new Date(start.getTime()+off*day));
+   out.push({label,date:d,done:x.done?.includes(label+d)});});
+ return out.sort((a,b)=>a.date<b.date?-1:1);}
+function save(){localStorage.setItem('growwise',JSON.stringify(items))}
+function render(){const today=fmt(new Date());
+ const due=items.flatMap(x=>tasks(x).filter(t=>!t.done&&t.date<=today).map(t=>({...t,who:x.name})));
+ $('#today').innerHTML=due.length?due.map(t=>`<div class="task"><span class="due">${t.date<today?'Overdue':'Today'} · ${t.who}: ${t.label}</span><span>${t.date}</span></div>`).join(''):'<p>Nothing due today. 🎉</p>';
+ $('#list').innerHTML=items.map(x=>{const ts=tasks(x).filter(t=>!t.done).slice(0,5);
+  return `<article class="card"><span class="badge">${x.kind}</span><h3>${x.kind==='plant'?'🌿':x.kind==='pet'?'🐾':'🐄'} ${x.name}</h3>
+  <p>${x.species||''} · Since ${x.start} · Day ${Math.max(1,Math.floor((Date.now()-new Date(x.start))/day)+1)}</p>
+  ${ts.map(t=>`<div class="task"><span>${t.label}</span><span class="${t.date<=today?'due':''}">${t.date}</span></div>`).join('')}
+  <p><button onclick="doneNext(${x.id})">Mark next done ✓</button> <button class="ghost" onclick="del(${x.id})">Remove</button></p></article>`}).join('')
+  ||'<p>No entries yet — register your first plant or pet above.</p>';}
+function doneNext(id){const x=items.find(i=>i.id===id);const t=tasks(x).find(t=>!t.done);if(!t)return;
+ x.done=x.done||[];x.done.push(t.label.startsWith('💧')||t.label.startsWith('🍽')?'w'+t.date:t.label+t.date);save();render()}
+function del(id){items=items.filter(x=>x.id!==id);save();render()}
+$('#form').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.id=Date.now();d.done=[];items.push(d);save();e.target.reset();render()};
+document.querySelector('[name=start]').value=fmt(new Date());render();
+</script></body></html>
