@@ -32,6 +32,12 @@ footer{color:var(--muted);text-align:center;margin-top:44px}
 
 <section class="card"><h2>🔔 Today's reminders</h2><div id="today"></div></section>
 <h2>My plants &amp; animals</h2><main class="grid" id="list"></main>
+<section class="card"><h2>Daily use</h2>
+<p><input id="q" placeholder="Search name/species" oninput="render()"></p>
+<p><button onclick="notify()">🔔 Enable notifications</button>
+<button class="ghost" onclick="exportData()">⬇ Export backup</button>
+<label class="badge">⬆ Import <input type="file" accept=".json" onchange="importData(event)" style="width:auto"></label></p>
+<p id="stats"></p><h3>History</h3><div id="history"></div></section>
 <footer>GrowWise by MD. Shahoriar Jami Tonmoy · Care schedules are general guidance — check species-specific needs.</footer></div>
 <script>
 const PLANS={
@@ -52,7 +58,7 @@ function save(){localStorage.setItem('growwise',JSON.stringify(items))}
 function render(){const today=fmt(new Date());
  const due=items.flatMap(x=>tasks(x).filter(t=>!t.done&&t.date<=today).map(t=>({...t,who:x.name})));
  $('#today').innerHTML=due.length?due.map(t=>`<div class="task"><span class="due">${t.date<today?'Overdue':'Today'} · ${t.who}: ${t.label}</span><span>${t.date}</span></div>`).join(''):'<p>Nothing due today. 🎉</p>';
- $('#list').innerHTML=items.map(x=>{const ts=tasks(x).filter(t=>!t.done).slice(0,5);
+ $('#stats').textContent=items.length+' entries · '+due.length+' due/overdue'; $('#history').innerHTML=items.flatMap(x=>(x.done||[]).map(d=>x.name+' — '+d)).slice(-10).map(h=>'<div class="task">'+h+'</div>').join('')||'No completed tasks yet'; $('#list').innerHTML=items.filter(x=>((x.name+' '+(x.species||'')).toLowerCase().includes(($('#q')?.value||'').toLowerCase()))).map(x=>{const ts=tasks(x).filter(t=>!t.done).slice(0,5);
   return `<article class="card"><span class="badge">${x.kind}</span><h3>${x.kind==='plant'?'🌿':x.kind==='pet'?'🐾':'🐄'} ${x.name}</h3>
   <p>${x.species||''} · Since ${x.start} · Day ${Math.max(1,Math.floor((Date.now()-new Date(x.start))/day)+1)}</p>
   ${ts.map(t=>`<div class="task"><span>${t.label}</span><span class="${t.date<=today?'due':''}">${t.date}</span></div>`).join('')}
@@ -61,6 +67,11 @@ function render(){const today=fmt(new Date());
 function doneNext(id){const x=items.find(i=>i.id===id);const t=tasks(x).find(t=>!t.done);if(!t)return;
  x.done=x.done||[];x.done.push(t.label.startsWith('💧')||t.label.startsWith('🍽')?'w'+t.date:t.label+t.date);save();render()}
 function del(id){items=items.filter(x=>x.id!==id);save();render()}
+
+function exportData(){const a=document.createElement('a');a.href='data:application/json,'+encodeURIComponent(JSON.stringify(items));a.download='growwise-backup.json';a.click()}
+function importData(e){e.target.files[0].text().then(t=>{items=JSON.parse(t);save();render();alert('Imported')})}
+function notify(){Notification.requestPermission().then(()=>{const due=items.flatMap(x=>tasks(x).filter(t=>!t.done&&t.date<=fmt(new Date())).map(t=>x.name+': '+t.label));
+ new Notification('GrowWise reminders',{body:due.length?due.join('\n'):'Nothing due today'})})}
 $('#form').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.id=Date.now();d.done=[];items.push(d);save();e.target.reset();render()};
 document.querySelector('[name=start]').value=fmt(new Date());render();
 </script></body></html>
