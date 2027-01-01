@@ -21,6 +21,9 @@ footer{color:var(--muted);text-align:center;margin-top:44px}
 <header class="hero"><h1>Grow wise, from day one</h1>
 <p>Register your plant, pet or domestic animal. GrowWise builds a care plan from day one and reminds you what to do, and when.</p></header>
 
+<section class="card"><h2>👤 My account</h2><p id="who">Not signed in — data stays on this device until you sign in.</p>
+<form id="authform"><input name="email" type="email" required placeholder="Email"><input name="pass" type="password" required minlength="6" placeholder="Password (6+)">
+<button name="mode" value="login">Login</button><button name="mode" value="register" class="ghost">Register myself</button><button type="button" class="ghost" onclick="logout()">Logout</button></form><p id="authmsg"></p></section>
 <section class="card" id="register"><h2>Register</h2>
 <form id="form">
 <select name="kind"><option value="plant">🌿 Plant</option><option value="pet">🐾 Pet</option><option value="animal">🐄 Domestic animal</option></select>
@@ -74,4 +77,18 @@ function notify(){Notification.requestPermission().then(()=>{const due=items.fla
  new Notification('GrowWise reminders',{body:due.length?due.join('\n'):'Nothing due today'})})}
 $('#form').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.id=Date.now();d.done=[];items.push(d);save();e.target.reset();document.querySelector('[name=start]').value=fmt(new Date());render();document.querySelector('#msg').textContent='✅ Registered: '+d.name;document.querySelector('#list').scrollIntoView()};
 document.querySelector('[name=start]').value=fmt(new Date());render();
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,setDoc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyBzx5bXbWet8XfurowP-4Dw-I2Y2xYN6Ms",authDomain:"growwise-7a9bc.firebaseapp.com",projectId:"growwise-7a9bc",storageBucket:"growwise-7a9bc.firebasestorage.app",messagingSenderId:"28527050009",appId:"1:28527050009:web:b4930c8572b1770fc91988"});
+const auth=getAuth(app),db=getFirestore(app);let uid=null;
+window.logout=()=>signOut(auth);
+document.querySelector('#authform').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const mode=e.submitter.value;
+ try{mode==='register'?await createUserWithEmailAndPassword(auth,d.email,d.pass):await signInWithEmailAndPassword(auth,d.email,d.pass);
+ document.querySelector('#authmsg').textContent='✅ Signed in';}catch(err){document.querySelector('#authmsg').textContent=err.message}};
+onAuthStateChanged(auth,async u=>{uid=u?.uid;document.querySelector('#who').textContent=u?('Signed in as '+u.email+' — synced to cloud'):'Not signed in — data stays on this device until you sign in.';
+ if(u){const snap=await getDoc(doc(db,'users',uid));if(snap.exists()&&snap.data().items){items=snap.data().items;localStorage.setItem('growwise',JSON.stringify(items));render()}else{await setDoc(doc(db,'users',uid),{items})}}});
+const oldSave=save;save=function(){oldSave();if(uid)setDoc(doc(db,'users',uid),{items}).catch(()=>{})};
 </script></body></html>
